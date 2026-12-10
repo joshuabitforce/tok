@@ -8,13 +8,28 @@
     font-display: swap;
 }
 
+/* Acento que va cambiando: el tono (hue) recorre el círculo cromático lento.
+   Sin soporte de @property queda fijo en rojo. */
+@property --accent-hue {
+    syntax: '<number>';
+    initial-value: 2;
+    inherits: true;
+}
+
 :root {
     --bg: #000;
     --fg: #fff;
-    --muted: rgba(255, 255, 255, 0.55);
+    --muted: rgba(255, 255, 255, 0.6);
     --line: rgba(255, 255, 255, 0.16);
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     --font: 'Microgramma', 'Arial Black', sans-serif;
+    --accent-hue: 2;
+    --accent: hsl(var(--accent-hue) 95% 58%);
+    --accent-soft: hsl(var(--accent-hue) 95% 58% / 0.35);
+    animation: accentCycle 24s linear infinite;
+}
+@keyframes accentCycle {
+    to { --accent-hue: 362; }
 }
 
 *, *::before, *::after {
@@ -84,12 +99,23 @@ body::after {
 /* ===================== Home ===================== */
 .view--home { justify-content: space-between; }
 
-.brand { text-align: center; padding-top: clamp(0.5rem, 3vh, 2rem); }
+/* Viñeta: oscurece los bordes y da profundidad */
+.view--home::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+.view--home > * { position: relative; z-index: 1; }
+
+.brand { text-align: center; padding-top: clamp(0.2rem, 2vh, 1.5rem); }
 .brand__logo {
     font-size: clamp(3rem, 11vw, 7rem);
     line-height: 0.9;
     letter-spacing: 0.02em;
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.18), 0 0 70px var(--accent-soft);
     animation: glow 4s ease-in-out infinite;
 }
 .brand__sub {
@@ -99,9 +125,17 @@ body::after {
     color: var(--muted);
     margin-top: 0.4rem;
 }
+.brand__line {
+    width: clamp(48px, 8vw, 90px);
+    height: 3px;
+    margin: 0.9rem auto 0;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 18px var(--accent);
+}
 @keyframes glow {
-    0%, 100% { text-shadow: 0 0 30px rgba(255,255,255,0.15), 0 0 60px rgba(255,255,255,0.05); }
-    50%      { text-shadow: 0 0 40px rgba(255,255,255,0.25), 0 0 80px rgba(255,255,255,0.1); }
+    0%, 100% { opacity: 0.92; }
+    50%      { opacity: 1; }
 }
 
 .panels {
@@ -110,7 +144,8 @@ body::after {
     grid-template-columns: repeat(3, 1fr);
     gap: clamp(0.6rem, 1.5vw, 1.2rem);
     align-items: stretch;
-    margin: clamp(1rem, 3vh, 2.5rem) 0;
+    margin: clamp(0.9rem, 2.5vh, 2rem) 0;
+    min-height: 0;
 }
 
 .panel {
@@ -118,71 +153,153 @@ body::after {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 0.6rem;
-    padding: clamp(1.2rem, 2.5vw, 2rem);
+    padding: 0;
     text-align: left;
     color: var(--fg);
-    background: rgba(255, 255, 255, 0.02);
+    background: #0d0d0d;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 16px;
     cursor: pointer;
     font-family: var(--font);
     overflow: hidden;
-    transition: transform 0.45s var(--ease), background 0.45s var(--ease), border-color 0.45s var(--ease);
+    isolation: isolate;
+    transition: transform 0.5s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
     opacity: 0;
-    animation: panelIn 0.7s var(--ease) forwards;
+    animation: panelIn 0.8s var(--ease) forwards;
     animation-delay: calc(0.15s + var(--i) * 0.12s);
 }
 @keyframes panelIn {
-    from { opacity: 0; transform: translateY(24px); }
+    from { opacity: 0; transform: translateY(28px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+
+/* Foto de fondo (o degradé de respaldo si todavía no hay foto) */
+.panel__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 70% 25%, var(--accent-soft), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.07), transparent 50%),
+        linear-gradient(160deg, #1c1c1c, #070707);
+    transition: transform 1.2s var(--ease);
+}
+.panel__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(0.35) contrast(1.05);
+    transition: filter 0.6s var(--ease);
+}
+
+/* Degradé oscuro para que el texto se lea sobre la foto */
+.panel__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.92) 100%);
+    transition: opacity 0.5s var(--ease);
+}
+
+/* Número gigante de marca de agua */
+.panel__watermark {
+    position: absolute;
+    top: -0.08em;
+    right: 0.06em;
+    z-index: -1;
+    font-size: clamp(6rem, 14vw, 12rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+    transition: -webkit-text-stroke-color 0.5s var(--ease), transform 0.8s var(--ease);
+    pointer-events: none;
+}
+
+/* Barra de acento arriba (crece al hover) */
 .panel::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background: linear-gradient(160deg, transparent 40%, rgba(255, 255, 255, 0.07));
-    opacity: 0;
-    transition: opacity 0.45s var(--ease);
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: var(--accent);
+    box-shadow: 0 0 16px var(--accent);
+    transition: width 0.6s var(--ease);
+    z-index: 2;
 }
-.panel:hover, .panel:focus-visible {
-    transform: translateY(-6px);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.4);
-    outline: none;
-}
-.panel:hover::before, .panel:focus-visible::before { opacity: 1; }
 
+.panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: clamp(1.2rem, 2.5vw, 2rem);
+}
 .panel__index {
-    position: absolute;
-    top: clamp(1rem, 2.5vw, 1.6rem);
-    left: clamp(1.2rem, 2.5vw, 2rem);
-    font-size: 0.8rem;
-    letter-spacing: 0.2em;
-    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
 }
 .panel__title {
-    font-size: clamp(1.3rem, 2.6vw, 2.1rem);
-    line-height: 1.05;
+    font-size: clamp(1.4rem, 2.7vw, 2.3rem);
+    line-height: 1.02;
     letter-spacing: 0.01em;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+    transition: transform 0.5s var(--ease);
 }
 .panel__desc {
-    font-size: clamp(0.7rem, 1.1vw, 0.85rem);
-    letter-spacing: 0.1em;
-    color: var(--muted);
+    font-size: clamp(0.75rem, 1.1vw, 0.9rem);
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.75);
     font-family: system-ui, sans-serif;
 }
 .panel__cta {
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    margin-top: 0.3rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 0.72rem;
     letter-spacing: 0.2em;
-    color: var(--fg);
-    transform: translateX(-6px);
-    opacity: 0.6;
-    transition: transform 0.45s var(--ease), opacity 0.45s var(--ease);
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
 }
+.panel__cta i { font-style: normal; transition: transform 0.4s var(--ease); }
+
+/* Hover / foco: zoom de la foto, barra de acento, glow */
+.panel:hover, .panel:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 18px 50px -18px var(--accent-soft), 0 0 0 1px var(--accent-soft);
+    outline: none;
+}
+.panel:hover .panel__media, .panel:focus-visible .panel__media { transform: scale(1.08); }
+.panel:hover .panel__photo, .panel:focus-visible .panel__photo { filter: grayscale(0) contrast(1.08); }
+.panel:hover::before, .panel:focus-visible::before { width: 100%; }
+.panel:hover .panel__watermark, .panel:focus-visible .panel__watermark {
+    -webkit-text-stroke-color: var(--accent);
+    transform: translateY(6px);
+}
+.panel:hover .panel__title, .panel:focus-visible .panel__title { transform: translateY(-3px); }
 .panel:hover .panel__cta, .panel:focus-visible .panel__cta {
-    transform: translateX(0);
-    opacity: 1;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+}
+.panel:hover .panel__cta i, .panel:focus-visible .panel__cta i { transform: translateX(4px); }
+
+/* En touch no hay hover: dejamos la barra de acento visible siempre */
+@media (hover: none) {
+    .panel::before { width: 38%; }
+    .panel__watermark { -webkit-text-stroke-color: rgba(255, 255, 255, 0.2); }
 }
 
 .home-foot {
@@ -190,7 +307,7 @@ body::after {
     font-size: 0.6rem;
     letter-spacing: 0.4em;
     padding-left: 0.4em;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.3);
 }
 
 /* ===================== Vistas de detalle ===================== */
