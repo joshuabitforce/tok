@@ -681,7 +681,7 @@ model-viewer {
     .detail__stage { order: -1; min-height: 38vh; }
     /* en celular la foto pasa a ser una franja arriba, para que entre todo sin scroll */
     .sponsor__media { min-height: 0; height: 22vh; flex: 0 0 auto; order: -1; }
-    .sponsor__media-img { object-position: 50% 36%; }   /* franja con el banner TOK y el apretón */
+    .sponsor__media-img { object-position: 50% 58%; }   /* franja con la entrega del premio y el banner TOK */
     .detail__grid--sponsor { align-content: start; }
     .detail__grid--sponsor .detail__copy { gap: 0.8rem; }
 }
