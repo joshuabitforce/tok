@@ -84,6 +84,7 @@ const BASE_MODEL = 'assets/models/conjunto-tetris.glb';
 const CONJUNTOS = [
     { name: 'Tetris FC',       color: '#25392b', kit: null },
     { name: 'El Rejunte F.C.', color: '#0a0a0a', kit: 'assets/kits/rejunte/kit.json' },
+    { name: 'Estrella del Sur', color: '#ec78b4', kit: 'assets/kits/estrella/kit.json' },
 ];
 // El modelo gira; al pasar de perfil DESPUÉS de mostrar la espalda (270°) cambia al
 // siguiente conjunto, así cada uno se ve de frente y de espalda y el cambio no se nota.
@@ -98,8 +99,15 @@ if (conjunto && pills) {
     let pausedUntil = 0;
     let originals = null;          // texturas propias del modelo base, por material
 
-    const markPill = i => pills.querySelectorAll('.variant-pill')
-        .forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    const markPill = i => {
+        const all = pills.querySelectorAll('.variant-pill');
+        all.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+        // en celular las pills son una fila deslizable: traemos la activa a la vista
+        if (pills.scrollWidth > pills.clientWidth && all[i]) {
+            const delta = all[i].getBoundingClientRect().left - pills.getBoundingClientRect().left;
+            pills.scrollBy({ left: delta - 60, behavior: 'smooth' });
+        }
+    };
 
     // Descarga (una sola vez) las texturas de un conjunto: { nombreMaterial: Texture }
     const loadKit = c => {
@@ -139,6 +147,13 @@ if (conjunto && pills) {
         });
         pills.appendChild(pill);
     });
+
+    // Fundido al final de la fila de pills (celular) solo si quedan pills por ver.
+    const updateFade = () => pills.classList.toggle('at-end',
+        pills.scrollLeft + pills.clientWidth >= pills.scrollWidth - 2);
+    pills.addEventListener('scroll', updateFade, { passive: true });
+    window.addEventListener('resize', updateFade);
+    updateFade();
 
     // Si la persona arrastra el modelo, frenamos el ciclo un rato.
     conjunto.addEventListener('camera-change', e => {
