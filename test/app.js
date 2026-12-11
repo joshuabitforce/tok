@@ -86,6 +86,7 @@ const CONJUNTOS = [
     { name: 'El Rejunte F.C.', color: '#0a0a0a', kit: 'assets/kits/rejunte/kit.json' },
     { name: 'Estrella del Sur', color: '#ec78b4', kit: 'assets/kits/estrella/kit.json' },
     { name: 'Barrio Lindo',     color: '#286453', kit: 'assets/kits/barrio-lindo/kit.json' },
+    { name: 'Cervino FC',       color: '#582631', kit: 'assets/kits/cervino/kit.json' },
 ];
 // El modelo gira; al pasar de perfil DESPUÉS de mostrar la espalda (270°) cambia al
 // siguiente conjunto, así cada uno se ve de frente y de espalda y el cambio no se nota.

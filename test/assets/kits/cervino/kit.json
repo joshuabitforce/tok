@@ -1,0 +1,14 @@
+{
+ "name": "Cervino FC",
+ "textures": {
+  "Back_FRONT_2680": "tex0.jpg",
+  "Manga Derecha_FRONT_2694": "tex3.jpg",
+  "Manga izquierda_FRONT_2708": "tex3.jpg",
+  "Front_FRONT_2666": "tex0.jpg",
+  "Pantalon Derecha_FRONT_2736": "tex6.jpg",
+  "Pantalon IZquierda_FRONT_2750": "tex6.jpg",
+  "Elastico_FRONT_2764": "tex9.jpg",
+  "TT_FRONT_2661": "tex6.jpg",
+  "Cuello_FRONT_2722": "tex12.jpg"
+ }
+}

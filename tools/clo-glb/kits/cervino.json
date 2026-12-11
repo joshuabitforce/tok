@@ -1,0 +1,17 @@
+{
+ "name": "Cervino FC",
+ "_nota": "Moldes en talle XL (escala libre). Sin PDF de manga ni cuello: bordó liso #582631 provisorio.",
+ "pdfs": {"frente": "frente.pdf", "espalda": "espalda.pdf", "elastico": "elastico.pdf",
+          "pantalon_derecho": "pantalon_derecho.pdf", "pantalon_izquierdo": "pantalon_izquierdo.pdf"},
+ "pieces": {
+  "Front":              {"src": "frente",  "mirror": false},
+  "Back":               {"src": "espalda", "mirror": false},
+  "Manga Derecha":      "#582631",
+  "Manga izquierda":    "#582631",
+  "Pantalon Derecha":   {"src": "pantalon_derecho",   "trim": 0.8},
+  "Pantalon IZquierda": {"src": "pantalon_izquierdo", "trim": 0.8},
+  "Elastico":           "elastico",
+  "Cuello":             "#582631",
+  "TT":                 "#582631"
+ }
+}
