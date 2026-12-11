@@ -11,7 +11,7 @@ asignacion.json: { "name": "Nombre del equipo",
                    "pieces": { "<pieza del modelo>": {"src": "frente", "mirror": false, "scale": 1.385}
                                | "#rrggbb" (color sólido), ... },
                    "hide_image_in": {"short_liso": "short"} }  # copia sin la imagen embebida (escudo)
-Opciones por pieza: mirror (forzar espejo), scale (escala fija, px PDF por px textura),
+Opciones por pieza: mirror (forzar espejo), scale (escala fija: px del PDF por px de textura del export ORIGINAL de CLO; 1.385 = talle S),
 trim (0-1, ignora la peor parte del contorno, p.ej. cintura extra del short).
 """
 import io, json, os, sys
@@ -46,10 +46,13 @@ def fit(tmask, pmask, mirrors=(1, -1), scale=None, trim=1.0):
         A = a.reshape(2, 3); M = A[:, :2]
         if abs(np.linalg.det(M)) < 1e-6: return 1e9
         f = samp(pdt, tb @ M.T + A[:, 2]); g = samp(tdt, (pb - A[:, 2]) @ np.linalg.inv(M).T)
-        return tmean(f) + tmean(g) * np.sqrt(abs(np.linalg.det(M)))
+        # evita soluciones degeneradas (pieza aplastada): escalas dentro de ±30% de la esperada
+        sv = np.linalg.svd(M, compute_uv=False)
+        penalty = 50 * sum(max(0.0, abs(np.log(v / s0)) - 0.26) for v in sv)
+        return tmean(f) + tmean(g) * np.sqrt(abs(np.linalg.det(M))) + penalty
     def moments(mask):
         ys, xs = np.nonzero(mask); return np.array([xs.mean(), ys.mean()]), mask.sum()
-    tc, ta = moments(tmask); pc, pa = moments(pmask); s = scale or np.sqrt(pa / ta)
+    tc, ta = moments(tmask); pc, pa = moments(pmask); s = scale or np.sqrt(pa / ta); s0 = s
     def sim(q, mir):
         R = np.array([[np.cos(q[0]), -np.sin(q[0])], [np.sin(q[0]), np.cos(q[0])]]) @ np.diag([mir, 1]) * s
         return np.hstack([R, np.array(q[1:3])[:, None]]).ravel()
@@ -96,7 +99,8 @@ for pc in layout['pieces']:
     else:
         pp = P[spec['src']]
         mirrors = ((-1 if spec['mirror'] else 1),) if 'mirror' in spec else (1, -1)
-        c, a, rot, mir = fit(tmask, pp['mask'], mirrors, spec.get('scale'), spec.get('trim', 1.0))
+        scale = spec['scale'] / pc.get('uv_scale', 1.0) if 'scale' in spec else None  # escala respecto del export original de CLO
+        c, a, rot, mir = fit(tmask, pp['mask'], mirrors, scale, spec.get('trim', 1.0))
         A = a.reshape(2, 3); xy = np.stack([xs, ys], 1) @ A[:, :2].T + A[:, 2]
         ext = extend(pp['img'], pp['mask'], 6)
         vals = np.stack([ndimage.map_coordinates(ext[..., k], [xy[:, 1], xy[:, 0]], order=1, mode='nearest') for k in range(3)], 1)

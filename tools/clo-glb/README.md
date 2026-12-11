@@ -12,11 +12,15 @@ Proceso para cada conjunto exportado de CLO3D.
 
 Un archivo por variante de color.
 
-## 2. Quitar las líneas blancas de las costuras
+## 2. Arreglar el export (costuras blancas + piezas superpuestas)
 ```
 pip install numpy pillow scipy
-python3 tools/clo-glb/fix_seams.py export.glb /tmp/fixed.glb
+python3 tools/clo-glb/relayout_uv.py export.glb /tmp/fixed.glb
 ```
+CLO con *Unified UV* deja piezas que se salen de su textura o se pisan entre sí (la espalda
+se pasaba un 11% y leía la sisa del frente: mancha negra y brillante sobre el brazo derecho).
+Este paso reacomoda las piezas sin superposiciones, saca el contorno blanco de cada pieza y
+reconstruye lo que CLO no horneó.
 
 ## 3. Comprimir (≈ 1/3 del tamaño, misma calidad)
 ```
@@ -40,7 +44,8 @@ no hace falta exportarlo de CLO: alcanza con los PDF vectoriales de sus piezas.
 1. Una pieza por PDF (frente, espalda, manga, cuello, short). Cada PDF debe tener el contorno
    de la pieza como relleno (es como salen de CorelDRAW).
 2. Copiar `kits/rejunte.json` como `kits/NOMBRE.json` y ajustar `name` y los nombres de archivo.
-   - Escala 1.385 = moldes en talle S impresos a escala real (como El Rejunte).
+   - Escala 1.385 = moldes en talle S impresos a escala real (como El Rejunte). Es respecto del
+     export original de CLO; el reacomodo de `relayout_uv.py` se compensa solo (`uv_scale`).
    - El short del modelo base tiene otro molde: va sin escala fija y con `trim` (ignora la cintura).
 3. Generar las texturas:
    ```
@@ -52,5 +57,5 @@ no hace falta exportarlo de CLO: alcanza con los PDF vectoriales de sus piezas.
 4. Agregar a `CONJUNTOS` en `test/app.js`:
    `{ name: 'Nombre', color: '#hex', kit: 'assets/kits/NOMBRE/kit.json' }`
 
-Si cambia el modelo base: `make_layout.py` (con el GLB de `fix_seams.py`, sin comprimir) regenera
-`layouts/`.
+Si cambia el modelo base: `make_layout.py` (con el GLB de `relayout_uv.py`, sin comprimir) regenera
+`layouts/`, y hay que regenerar todos los kits con `kit_from_pdf.py`.
