@@ -1,0 +1,17 @@
+{
+ "name": "Barrio Lindo",
+ "_nota": "Moldes en talle L: escala libre (el ajuste absorbe la diferencia con el modelo base en talle S).",
+ "pdfs": {"frente": "frente.pdf", "espalda": "espalda.pdf", "manga": "manga.pdf",
+          "short_derecha": "short_derecha.pdf", "short_izquierda": "short_izquierda.pdf"},
+ "pieces": {
+  "Front":              {"src": "frente",  "mirror": false},
+  "Back":               {"src": "espalda", "mirror": false},
+  "Manga Derecha":      {"src": "manga"},
+  "Manga izquierda":    {"src": "manga"},
+  "Pantalon Derecha":   {"src": "short_derecha",   "trim": 0.8},
+  "Pantalon IZquierda": {"src": "short_izquierda", "trim": 0.8},
+  "Cuello":             "#286453",
+  "Elastico":           "#286453",
+  "TT":                 "#286453"
+ }
+}
