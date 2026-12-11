@@ -2,11 +2,8 @@
 /*
  * - Navegación entre vistas sin scroll, con View Transitions API (fallback animado).
  * - Hash routing (#conjuntos, #sponsor, #marca) para back-button y deep-link.
- * - Cambio de "pintura" del conjunto vía glTF material variants.
- * - Carousel de modelos de la marca.
- *
- * Todos los modelos 3D son PLACEHOLDERS remotos. Reemplazar las URLs por los
- * .glb reales de TOK cuando estén listos.
+ * - Conjuntos: modelos reales exportados de CLO3D (lista CONJUNTOS), comprimidos con meshopt.
+ * - Carousel de la marca: todavía usa una remera de prueba remota (repintada por color).
  */
 
 const views = new Map(
@@ -68,42 +65,50 @@ if (designBtn) {
     });
 }
 
-/* ---------- Cambio de pintura (repinta el material base de la prenda) ---------- */
-// Paleta de "pinturas". rgb en 0..1 para la API de model-viewer.
-const PAINTS = [
-    { name: 'Blanco', css: '#f2f2f2', rgb: [0.95, 0.95, 0.95] },
-    { name: 'Negro',  css: '#1c1c1c', rgb: [0.11, 0.11, 0.11] },
-    { name: 'Rojo',   css: '#c0392b', rgb: [0.75, 0.16, 0.13] },
-    { name: 'Azul',   css: '#2d6cdf', rgb: [0.18, 0.42, 0.87] },
-];
+/* ---------- Modelos 3D: decodificador meshopt ---------- */
+// Los .glb de CLO3D se comprimen con meshopt (gltf-transform meshopt) para que pesen
+// ~1/3. model-viewer necesita saber dónde está el decodificador antes de cargarlos.
+const modelViewerReady = customElements.whenDefined('model-viewer').then(() => {
+    customElements.get('model-viewer').meshoptDecoderLocation =
+        new URL('vendor/meshopt_decoder.js', location.href).href;
+});
 
-// Repinta el primer material del modelo. Funciona con el .glb real cuando tenga
-// el conjunto; si el modelo trae varios materiales, ajustar el índice/selección.
-function paint(mv, rgb) {
-    const mat = mv.model && mv.model.materials && mv.model.materials[0];
-    if (mat) mat.pbrMetallicRoughness.setBaseColorFactor([...rgb, 1]);
-}
+/* ---------- Conjuntos que hicimos (modelos exportados de CLO3D) ---------- */
+// Para sumar uno: exportar GLB desde CLO3D, procesarlo (bordes + compresión) y
+// agregarlo acá. `color` es el puntito de la pill (color principal del conjunto).
+const CONJUNTOS = [
+    { name: 'Tetris FC', color: '#25392b', src: 'assets/models/conjunto-tetris.glb' },
+];
 
 const conjunto = document.querySelector('[data-conjunto-model]');
 const pills = document.querySelector('[data-variant-pills]');
 
 if (conjunto && pills) {
-    pills.innerHTML = '<span class="variant-pills-label">Pintura</span>';
-    PAINTS.forEach((p, i) => {
+    const show = c => modelViewerReady.then(() => {
+        conjunto.src = c.src;
+        conjunto.alt = `Conjunto de fútbol TOK — ${c.name}`;
+    });
+    pills.innerHTML = '<span class="variant-pills-label">Conjuntos</span>';
+    CONJUNTOS.forEach((c, i) => {
         const pill = document.createElement('button');
         pill.className = 'variant-pill';
         pill.type = 'button';
         pill.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-        pill.innerHTML = `<span class="swatch" style="background:${p.css}"></span>${p.name}`;
+        pill.innerHTML = `<span class="swatch" style="background:${c.color}"></span>${c.name}`;
         pill.addEventListener('click', () => {
-            paint(conjunto, p.rgb);
+            show(c);
             pills.querySelectorAll('.variant-pill')
                 .forEach(b => b.setAttribute('aria-pressed', b === pill ? 'true' : 'false'));
         });
         pills.appendChild(pill);
     });
-    // pintura inicial al cargar el modelo
-    conjunto.addEventListener('load', () => paint(conjunto, PAINTS[0].rgb), { once: true });
+    show(CONJUNTOS[0]);
+}
+
+/* ---------- Repintado (solo para la remera de prueba del carousel) ---------- */
+function paint(mv, rgb) {
+    const mat = mv.model && mv.model.materials && mv.model.materials[0];
+    if (mat) mat.pbrMetallicRoughness.setBaseColorFactor([...rgb, 1]);
 }
 
 /* ---------- Carousel de la marca ---------- */
