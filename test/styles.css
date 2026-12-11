@@ -683,15 +683,22 @@ model-viewer {
     pointer-events: none;
     transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
 }
+/* Estilo de contorno (igual en desktop y celular): WhatsApp en verde, Instagram en blanco */
+.social__btn--wa { color: #25d366; border-color: rgba(37, 211, 102, 0.6); }
 .social__btn:hover, .social__btn:focus-visible {
     transform: translateY(-2px) scale(1.06);
-    border-color: transparent;
     outline: none;
 }
 .social__btn:hover::after, .social__btn:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
-.social__btn--wa:hover, .social__btn--wa:focus-visible { background: #25d366; }
+.social__btn--wa:hover, .social__btn--wa:focus-visible {
+    background: rgba(37, 211, 102, 0.12);
+    border-color: #25d366;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(37, 211, 102, 0.35);
+}
 .social__btn--ig:hover, .social__btn--ig:focus-visible {
-    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 255, 255, 0.2);
 }
 
 /* Celular: en fila en la esquina, y las vistas reservan esa franja de abajo
@@ -704,8 +711,6 @@ model-viewer {
 }
 @media (hover: none) {
     .social__btn::after { display: none; }
-    /* sin hover, el de WhatsApp lleva un toque de verde para reconocerlo */
-    .social__btn--wa { border-color: rgba(37, 211, 102, 0.6); color: #25d366; }
 }
 
 /* ===================== View Transitions API ===================== */
