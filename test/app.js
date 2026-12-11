@@ -73,21 +73,59 @@ const modelViewerReady = customElements.whenDefined('model-viewer').then(() => {
         new URL('vendor/meshopt_decoder.js', location.href).href;
 });
 
-/* ---------- Conjuntos que hicimos (modelos exportados de CLO3D) ---------- */
-// Para sumar uno: exportar GLB desde CLO3D, procesarlo (bordes + compresión) y
-// agregarlo acá. `color` es el puntito de la pill (color principal del conjunto).
+/* ---------- Conjuntos que hicimos ---------- */
+// Todos comparten el mismo molde 3D (BASE_MODEL, exportado de CLO3D); cada conjunto es
+// solo un juego de texturas (~250 KB) que se le aplica encima.
+// - kit: null  -> usa las texturas que trae el propio modelo base.
+// - kit: 'assets/kits/<nombre>/kit.json' -> { textures: { nombreMaterial: archivo } },
+//   generado con tools/clo-glb/kit_from_pdf.py a partir de los moldes en PDF.
+// `color` es el puntito de la pill.
+const BASE_MODEL = 'assets/models/conjunto-tetris.glb';
 const CONJUNTOS = [
-    { name: 'Tetris FC', color: '#25392b', src: 'assets/models/conjunto-tetris.glb' },
+    { name: 'Tetris FC',       color: '#25392b', kit: null },
+    { name: 'El Rejunte F.C.', color: '#0a0a0a', kit: 'assets/kits/rejunte/kit.json' },
 ];
+// El modelo gira; al pasar de perfil DESPUÉS de mostrar la espalda (270°) cambia al
+// siguiente conjunto, así cada uno se ve de frente y de espalda y el cambio no se nota.
+const SWITCH_AT = 1.5 * Math.PI;
+const PAUSE_AFTER_USER_MS = 8000;
 
 const conjunto = document.querySelector('[data-conjunto-model]');
 const pills = document.querySelector('[data-variant-pills]');
 
 if (conjunto && pills) {
-    const show = c => modelViewerReady.then(() => {
-        conjunto.src = c.src;
-        conjunto.alt = `Conjunto de fútbol TOK — ${c.name}`;
-    });
+    let current = 0;
+    let pausedUntil = 0;
+    let originals = null;          // texturas propias del modelo base, por material
+
+    const markPill = i => pills.querySelectorAll('.variant-pill')
+        .forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+
+    // Descarga (una sola vez) las texturas de un conjunto: { nombreMaterial: Texture }
+    const loadKit = c => {
+        if (!c.kit) return Promise.resolve(originals);
+        c._textures ??= (async () => {
+            const base = new URL(c.kit, location.href);
+            const manifest = await (await fetch(base)).json();
+            const byFile = {};
+            await Promise.all([...new Set(Object.values(manifest.textures))].map(async f => {
+                byFile[f] = await conjunto.createTexture(new URL(f, base).href);
+            }));
+            return Object.fromEntries(Object.entries(manifest.textures).map(([m, f]) => [m, byFile[f]]));
+        })();
+        return c._textures;
+    };
+
+    const apply = async i => {
+        const textures = await loadKit(CONJUNTOS[i]);
+        for (const [name, tex] of Object.entries(textures || {})) {
+            conjunto.model?.getMaterialByName(name)?.pbrMetallicRoughness.baseColorTexture.setTexture(tex);
+        }
+        current = i;
+        conjunto.alt = `Conjunto de fútbol TOK — ${CONJUNTOS[i].name}`;
+        markPill(i);
+    };
+
     pills.innerHTML = '<span class="variant-pills-label">Conjuntos</span>';
     CONJUNTOS.forEach((c, i) => {
         const pill = document.createElement('button');
@@ -96,13 +134,46 @@ if (conjunto && pills) {
         pill.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
         pill.innerHTML = `<span class="swatch" style="background:${c.color}"></span>${c.name}`;
         pill.addEventListener('click', () => {
-            show(c);
-            pills.querySelectorAll('.variant-pill')
-                .forEach(b => b.setAttribute('aria-pressed', b === pill ? 'true' : 'false'));
+            pausedUntil = performance.now() + PAUSE_AFTER_USER_MS;
+            apply(i);
         });
         pills.appendChild(pill);
     });
-    show(CONJUNTOS[0]);
+
+    // Si la persona arrastra el modelo, frenamos el ciclo un rato.
+    conjunto.addEventListener('camera-change', e => {
+        if (e.detail?.source === 'user-interaction') pausedUntil = performance.now() + PAUSE_AFTER_USER_MS;
+    });
+
+    conjunto.addEventListener('load', () => {
+        originals = {};
+        for (const m of conjunto.model.materials) {
+            const t = m.pbrMetallicRoughness.baseColorTexture?.texture;
+            if (t) originals[m.name] = t;
+        }
+        CONJUNTOS.forEach(c => loadKit(c).catch(err => console.warn('No se pudo cargar', c.name, err)));
+        if (CONJUNTOS.length > 1) requestAnimationFrame(cycle);
+    }, { once: true });
+
+    // Ciclo sincronizado con el giro: detecta cuándo el modelo cruza SWITCH_AT.
+    const TAU = 2 * Math.PI;
+    let prevAngle = null;
+    function cycle() {
+        const angle = (((conjunto.turntableRotation + conjunto.getCameraOrbit().theta) % TAU) + TAU) % TAU;
+        const visible = body.dataset.view === 'conjuntos' && !document.hidden;
+        if (prevAngle !== null && visible && performance.now() > pausedUntil) {
+            // avance hacia adelante en este cuadro (ignora saltos grandes o hacia atrás)
+            const step = (angle - prevAngle + TAU) % TAU;
+            const toSwitch = (SWITCH_AT - prevAngle + TAU) % TAU;
+            if (step > 0 && step < Math.PI / 4 && toSwitch > 0 && toSwitch <= step) {
+                apply((current + 1) % CONJUNTOS.length);
+            }
+        }
+        prevAngle = angle;
+        requestAnimationFrame(cycle);
+    }
+
+    modelViewerReady.then(() => { conjunto.src = BASE_MODEL; });
 }
 
 /* ---------- Repintado (solo para la remera de prueba del carousel) ---------- */

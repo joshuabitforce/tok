@@ -1,0 +1,16 @@
+{
+ "name": "El Rejunte F.C.",
+ "pdfs": {"frente": "frente.pdf", "espalda": "espalda.pdf", "manga": "manga.pdf", "cuello": "cuello.pdf", "short": "short.pdf"},
+ "hide_image_in": {"short_liso": "short"},
+ "pieces": {
+  "Front":              {"src": "frente",  "mirror": false, "scale": 1.385},
+  "Back":               {"src": "espalda", "mirror": false, "scale": 1.385},
+  "Manga Derecha":      {"src": "manga",   "scale": 1.385},
+  "Manga izquierda":    {"src": "manga",   "scale": 1.385},
+  "Pantalon Derecha":   {"src": "short_liso", "mirror": true,  "trim": 0.8},
+  "Pantalon IZquierda": {"src": "short",      "mirror": false, "trim": 0.8},
+  "Cuello":             "cuello",
+  "Elastico":           "#0a0a0a",
+  "TT":                 "#0a0a0a"
+ }
+}

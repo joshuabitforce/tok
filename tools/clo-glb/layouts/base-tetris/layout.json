@@ -1,0 +1,84 @@
+{
+ "pieces": [
+  {
+   "material": "Back_FRONT_2680",
+   "name": "Back",
+   "tex": 0,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece00.png"
+  },
+  {
+   "material": "Manga Derecha_FRONT_2694",
+   "name": "Manga Derecha",
+   "tex": 3,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece01.png"
+  },
+  {
+   "material": "Manga izquierda_FRONT_2708",
+   "name": "Manga izquierda",
+   "tex": 3,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece02.png"
+  },
+  {
+   "material": "Front_FRONT_2666",
+   "name": "Front",
+   "tex": 0,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece03.png"
+  },
+  {
+   "material": "Pantalon Derecha_FRONT_2736",
+   "name": "Pantalon Derecha",
+   "tex": 6,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece04.png"
+  },
+  {
+   "material": "Pantalon IZquierda_FRONT_2750",
+   "name": "Pantalon IZquierda",
+   "tex": 6,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece05.png"
+  },
+  {
+   "material": "Elastico_FRONT_2764",
+   "name": "Elastico",
+   "tex": 9,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece06.png"
+  },
+  {
+   "material": "TT_FRONT_2661",
+   "name": "TT",
+   "tex": 6,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece07.png"
+  },
+  {
+   "material": "Elastico_FRONT_2764",
+   "name": "Elastico",
+   "tex": 9,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece08.png"
+  },
+  {
+   "material": "Cuello_FRONT_2722",
+   "name": "Cuello",
+   "tex": 12,
+   "W": 2048,
+   "H": 2048,
+   "mask": "piece09.png"
+  }
+ ]
+}
